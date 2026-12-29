@@ -1,0 +1,4 @@
+interface:
+  display_name: "TweenDrop"
+  short_description: "Extract and verify motion from screen recordings"
+  default_prompt: "Use $tweendrop to measure the motion in my recording, apply it to this component, and check the replay."

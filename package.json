@@ -1,0 +1,35 @@
+{
+  "name": "tweendrop",
+  "version": "1.0.0",
+  "description": "A local motion clipboard for people and coding agents. Capture, retarget, export and verify motion.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "tweendrop": "./bin/tweendrop.js"
+  },
+  "exports": {
+    ".": "./extension/lib/clip.js",
+    "./tracker": "./extension/lib/tracker.js",
+    "./export": "./extension/lib/export.js"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node tests/browser.js",
+    "check": "npm test && npm run build && npm run test:browser",
+    "start": "node scripts/serve.js",
+    "mcp": "node bin/mcp.js",
+    "test:extension": "node tests/extension.js",
+    "benchmark": "node scripts/benchmark.js",
+    "sample": "node scripts/sample.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.58.2",
+    "puppeteer-core": "26.3.0"
+  }
+}

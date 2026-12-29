@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.mp4 binary
+*.gif binary
+*.zip binary
+TweenDrop.html linguist-generated=true
+
+skills/tweendrop/scripts/tweendrop.mjs linguist-generated=true

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>TweenDrop</title>
+<link rel="stylesheet" href="ui/popup.css">
+<header><img src="icons/48.png" alt="" width="27" height="27">TweenDrop <span id="privacy">Local</span></header>
+<main>
+  <p id="tip">Pick an element, then trigger its motion.</p>
+  <div class="row">
+    <button id="capture">Pick & record</button>
+    <select id="length" aria-label="Duration"><option>2 s</option><option selected>4 s</option><option>8 s</option><option>12 s</option></select>
+  </div>
+  <hr>
+  <div class="row"><small id="label">Clipboard</small><output id="stats">—</output></div>
+  <button id="paste" disabled>Preview on this page</button>
+  <button id="studio">Open studio <span>↗</span></button>
+  <p id="status" role="status"></p>
+</main>
+<script type="module" src="popup.js"></script>
+</html>

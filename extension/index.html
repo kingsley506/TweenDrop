@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161719">
+  <meta name="description" content="Copy motion from a screen recording, a web element or a sketch. Edit its path, replay and export code or an AI brief. All local.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>TweenDrop · Motion to code</title>
+  <link rel="icon" href="icons/mark.svg">
+  <link rel="stylesheet" href="ui/studio.css">
+</head>
+<body>
+<div class="shell">
+  <header class="mast">
+    <h1><img src="icons/mark.svg" alt="" width="32" height="32">TweenDrop</h1>
+    <span class="local"><i data-icon="lock"></i><span data-zh="本地处理">Local only</span></span>
+    <div class="push"></div>
+    <a class="btn bare icon" data-hint="GitHub repository|GitHub 仓库" href="https://github.com/kingsley506/TweenDrop" rel="noopener noreferrer" target="_blank"><i data-icon="github"></i></a>
+    <button class="bare icon" id="help" data-hint="Quick guide (?)|快速指南 (?)"><i data-icon="help"></i></button>
+    <button class="bare" id="language" data-hint="Switch language|切换语言">中文</button>
+    <div class="divider"></div>
+    <div class="ai-split"><button class="accent" id="agent"><i data-icon="spark"></i><span data-zh="复制给 AI">Copy for AI</span></button><button class="accent icon" id="readBrief" data-hint="Review AI brief|查看 AI 动效说明"><i data-icon="down"></i></button></div>
+  </header>
+  <main>
+    <section class="desk">
+      <div class="toolbar">
+        <button class="light" id="import"><i data-icon="upload"></i><span data-zh="导入">Import</span></button>
+        <button id="record"><i class="rec-dot"></i><span data-zh="录屏">Record</span></button>
+        <button id="draw" aria-pressed="false"><i data-icon="draw"></i><span data-zh="绘制">Draw</span></button>
+        <input type="file" id="file" accept="video/*,.mp4,.m4v,.webm,.mov,.json" hidden>
+        <div class="push"></div>
+        <label class="select-wrap source"><i data-icon="stack"></i><select id="preset" data-hint="Examples|示例">
+          <option value="flight" data-zh="纸飞机">Paper flight</option>
+          <option value="bounce" data-zh="弹跳">Rubber bounce</option>
+          <option value="spring" data-zh="弹簧">Spring slide</option>
+          <option value="reveal" data-zh="弹出">Toast reveal</option>
+          <option value="demo" data-zh="跟踪示例视频…">Track demo video…</option>
+          <option value="custom" disabled hidden>Custom</option>
+        </select><i data-icon="down"></i></label>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="preview" tabindex="0" data-hint="Motion preview. Drag to scrub or use arrow keys.|动效预览。拖动或用方向键查看。"></canvas>
+        <div class="stage-top">
+          <div class="tools">
+            <button class="icon" data-shape="plane" aria-pressed="true" data-hint="Paper plane|纸飞机"><i data-icon="plane"></i></button>
+            <button class="icon" data-shape="ball" aria-pressed="false" data-hint="Ball|小球"><i data-icon="ball"></i></button>
+            <button class="icon" data-shape="button" aria-pressed="false" data-hint="Button|按钮"><i data-icon="pill"></i></button>
+            <button class="icon" data-shape="tile" aria-pressed="false" data-hint="App icon|应用图标"><i data-icon="tile"></i></button>
+            <button class="icon" data-shape="custom" aria-pressed="false" data-hint="Use your image for preview|用自己的图片预览"><i data-icon="image"></i></button>
+            <input hidden id="art" type="file" accept="image/png,image/webp,image/jpeg,image/avif">
+          </div>
+          <div class="tools">
+            <button id="trail" class="icon" aria-pressed="true" data-hint="Show path|查看路径"><i data-icon="route"></i></button>
+            <button id="ghost" class="icon" aria-pressed="true" data-hint="Onion skin|运动残影"><i data-icon="layers"></i></button>
+            <button id="actual" aria-pressed="false" data-hint="Lock distances to CSS pixels|按 CSS 像素显示位移">1∶1</button>
+            <button id="expand" class="icon" data-hint="Expand preview (F)|放大预览 (F)"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div class="stage-bottom">
+          <button id="sampleLink"><i data-icon="film"></i><span data-zh="试试视频跟踪">Try video tracking</span><i data-icon="right"></i></button>
+          <span id="sourceLabel"></span>
+          <span id="stageNote"></span>
+          <span id="coords"></span>
+        </div>
+        <div id="drawNote" hidden data-zh="按住并拖动来绘制轨迹，松开完成。Esc 取消。">Drag to draw in real time. Release to finish. Esc to cancel.</div>
+      </div>
+      <div class="transport">
+        <button class="bare icon" id="start" data-hint="Jump to start (Home)|回到起点 (Home)"><i data-icon="start"></i></button>
+        <button class="play icon" id="play" data-hint="Play / pause (Space)|播放 / 暂停 (空格)"><i data-icon="play"></i></button>
+        <button class="bare icon" id="end" data-hint="Jump to end (End)|跳到终点 (End)"><i data-icon="end"></i></button>
+        <button class="bare icon" id="loop" aria-pressed="true" data-hint="Loop preview|循环预览"><i data-icon="repeat"></i></button>
+        <label class="select-wrap rate"><select id="rate" data-hint="Preview speed|预览速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><i data-icon="down"></i></label>
+        <div class="time"><output id="clock">0.00</output><span>/</span><span id="total">2.20 s</span></div>
+        <div class="push"></div>
+        <button class="bare trim-btn" id="autoTrim" data-hint="Remove still frames at both ends|移除首尾静止段"><i data-icon="trim"></i><span data-zh="去除静止">Trim idle</span></button>
+        <button class="bare icon in-out" id="setIn" data-hint="Set in point (I)|设为起点 (I)">[</button>
+        <button class="bare icon in-out" id="setOut" data-hint="Set out point (O)|设为终点 (O)">]</button>
+      </div>
+      <div class="timeline">
+        <canvas id="graph" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-hint="Drag the playhead or either trim handle|拖动播放指针或两端的裁剪手柄"></canvas>
+        <div class="legend">
+          <button data-plot="x" aria-pressed="true"><b></b>X</button>
+          <button data-plot="y" aria-pressed="true"><b></b>Y</button>
+          <button data-plot="sx" aria-pressed="false"><b></b><span data-zh="缩放">Scale</span></button>
+          <button data-plot="r" aria-pressed="false"><b></b><span data-zh="旋转">Rotation</span></button>
+          <button data-plot="o" aria-pressed="false"><b></b><span data-zh="透明度">Opacity</span></button>
+          <div class="push"></div>
+          <span id="range"></span>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div class="group-head">
+        <h2 data-zh="动效参数">Motion</h2>
+        <div class="push"></div>
+        <button class="bare icon" id="undo" data-hint="Undo (Ctrl / ⌘ Z)|撤销 (Ctrl / ⌘ Z)"><i data-icon="undo"></i></button>
+        <button class="bare icon" id="redo" data-hint="Redo (Ctrl / ⌘ Shift Z)|重做 (Ctrl / ⌘ Shift Z)"><i data-icon="redo"></i></button>
+        <button class="bare icon" id="reset" data-hint="Reset edits|重置编辑"><i data-icon="reset"></i></button>
+      </div>
+      <div class="settings">
+        <div class="pair">
+          <label><span data-zh="时长">Duration</span><div class="number"><input id="duration" type="number" step="1" min="1" max="30000" inputmode="numeric"><span>ms</span></div></label>
+          <label><span data-zh="位移">Distance</span><div class="number"><input id="distance" type="number" step="1" min="0" max="1000" inputmode="numeric"><span>%</span></div></label>
+        </div>
+        <div class="setting"><span data-zh="锚点">Anchor</span><div class="segment" id="anchor">
+          <button data-anchor="start" data-zh="起点">Start</button><button data-anchor="end" data-zh="终点">End</button><button data-anchor="origin" data-zh="原始">Original</button>
+        </div></div>
+        <div class="setting"><span data-zh="方向">Direction</span><div class="inline">
+          <button class="icon" id="flipX" aria-pressed="false" data-hint="Mirror X|水平镜像"><i data-icon="flipx"></i></button>
+          <button class="icon" id="flipY" aria-pressed="false" data-hint="Mirror Y|垂直镜像"><i data-icon="flipy"></i></button>
+          <button id="reverse" aria-pressed="false"><i data-icon="reverse"></i><span data-zh="倒放">Reverse</span></button>
+        </div></div>
+        <div class="setting"><span data-zh="通道">Channels</span><div class="inline" id="channels">
+          <button data-channel="x" data-hint="Horizontal|水平">X</button><button data-channel="y" data-hint="Vertical|垂直">Y</button>
+          <button data-channel="sx,sy" class="icon" data-hint="Scale|缩放"><i data-icon="scale"></i></button>
+          <button data-channel="r" class="icon" data-hint="Rotation|旋转"><i data-icon="rotate"></i></button>
+          <button data-channel="o" class="icon" data-hint="Opacity|透明度"><i data-icon="opacity"></i></button>
+        </div></div>
+        <label class="setting slider"><span data-zh="平滑">Smoothing</span><input id="smooth" type="range" min="0" max="100" step="2"><output id="smoothVal"></output></label>
+        <label class="setting slider" data-hint="Maximum pose error allowed when simplifying|简化关键帧时允许的最大姿态误差"><span data-zh="容差">Tolerance</span><input id="tolerance" type="range" min="0" max="5" step=".05"><output id="toleranceVal"></output></label>
+      </div>
+      <div class="export">
+        <div class="group-head">
+          <h2 data-zh="导出">Export</h2>
+          <div class="push"></div>
+          <span id="keyCount"></span>
+          <button class="bare icon" id="inspect" data-hint="View full output|查看完整输出"><i data-icon="expand"></i></button>
+        </div>
+        <div class="output">
+          <div class="formats">
+            <button data-format="css">CSS</button><button data-format="ease">Ease</button><button data-format="react">React</button><button data-format="waapi">JS</button><button data-format="gsap">GSAP</button><button data-format="json">JSON</button><button data-format="html">HTML</button>
+          </div>
+          <pre id="code" tabindex="0"></pre>
+          <div class="inline export-actions">
+            <button class="light" id="copy"><i data-icon="copy"></i><span id="copyLabel">Copy CSS</span></button>
+            <button class="icon" id="download" data-hint="Save file|下载文件"><i data-icon="download"></i></button>
+          </div>
+          <button id="send" hidden><i data-icon="send"></i><span data-zh="存入扩展剪贴板">Send to extension clipboard</span></button>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <footer><button class="bare" id="verify"><i data-icon="target"></i><span data-zh="校验 CSS">Verify CSS</span></button><span id="stats"></span><div class="push"></div><button class="bare" id="guide"><i data-icon="keys"></i><span data-zh="快捷键">Shortcuts</span></button></footer>
+</div>
+<div id="drop" hidden><i data-icon="upload"></i><strong data-zh="拖入视频或动效 JSON 文件">Drop a video or motion JSON</strong></div>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="openDialog">
+  <div class="dialog-head"><h2 data-zh="导入动效">Import motion</h2><button class="icon bare" data-close data-hint="Close|关闭"><i data-icon="close"></i></button></div>
+  <div class="modal-body">
+    <button class="file-area" id="choose"><i data-icon="upload"></i><strong data-zh="选择文件或拖到这里">Choose a file or drop it here</strong><small data-zh="MP4、WebM、浏览器支持的视频、动效 JSON">MP4, WebM, browser-playable video, motion JSON</small></button>
+    <button class="wide" id="tryDemo"><i data-icon="film"></i><span data-zh="用内置 MP4 试一次跟踪">Try tracking a sample MP4</span><i data-icon="right"></i></button>
+    <p class="muted" data-zh="文件只在当前设备上处理。请选择你有权使用的素材。">Files stay on this device. Use material you have permission to analyze.</p>
+  </div>
+</dialog>
+
+<dialog id="mediaDialog">
+  <div class="dialog-head"><h2 data-zh="视频跟踪">Video tracker</h2><button class="icon bare" data-close data-hint="Close|关闭"><i data-icon="close"></i></button></div>
+  <div class="modal-body">
+    <p id="trackerTip" data-zh="选好起点，框住目标及少量边缘。适合清晰、无遮挡、外观稳定的物体。">Choose a start time. Drag a box around a distinctive object and a little of its edge.</p>
+    <div class="video-window"><video id="video" playsinline muted preload="auto"></video><canvas id="overlay" data-hint="Drag around the object to track|拖动框选要跟踪的物体"></canvas></div>
+    <div class="clip-bar">
+      <button class="icon" id="vprev" data-hint="Previous sample|上一帧"><i data-icon="left"></i></button>
+      <input type="range" id="seek" data-hint="Video time|视频时间" min="0" step=".001" max="1" value="0">
+      <button class="icon" id="vnext" data-hint="Next sample|下一帧"><i data-icon="right"></i></button>
+      <output id="vclock">0.00s</output>
+    </div>
+    <div id="trackerControls">
+      <label><span data-zh="起点 (秒)">Start (s)</span><input type="number" id="vstart" min="0" step=".01" value="0"></label>
+      <label><span data-zh="时长 (秒)">Length (s)</span><input type="number" id="vlength" min=".1" max="15" value="2" step=".1"></label>
+      <label><span data-zh="采样率">Samples/s</span><select id="fps"><option>15</option><option selected>30</option><option>60</option></select></label>
+      <label class="check"><input id="zoom" type="checkbox"><span data-zh="跟踪缩放">Track scale</span></label>
+    </div>
+    <progress max="1" value="0" id="progress" hidden></progress>
+    <div class="dialog-actions">
+      <output id="feedback" role="status"></output><div class="push"></div>
+      <button id="again" hidden data-zh="重新框选">Retry</button>
+      <button id="track" class="accent" disabled><i data-icon="target"></i><span data-zh="跟踪运动">Track motion</span></button>
+      <button id="useTake" class="accent" hidden data-zh="使用此动效">Use motion</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="codeDialog">
+  <div class="dialog-head"><h2 id="codeTitle">CSS</h2><button class="icon bare" data-close data-hint="Close|关闭"><i data-icon="close"></i></button></div>
+  <div class="modal-body"><pre id="fullCode" tabindex="0"></pre><div class="dialog-actions">
+    <button id="fullDownload"><i data-icon="download"></i><span data-zh="下载">Download</span></button>
+    <button id="fullCopy" class="accent"><i data-icon="copy"></i><span data-zh="复制">Copy</span></button>
+  </div></div>
+</dialog>
+<dialog id="verifyDialog">
+  <div class="dialog-head"><h2 data-zh="CSS 实测偏差">CSS replay check</h2><button class="icon bare" data-close data-hint="Close|关闭"><i data-icon="close"></i></button></div>
+  <div class="modal-body">
+    <p id="verifyCounts"></p>
+    <div class="numbers">
+      <div><span data-zh="最大位置偏差">Peak position</span><b id="peakPosition"></b></div>
+      <div><span data-zh="基向量偏差 · 50 px">Basis at 50 px</span><b id="peakBasis"></b></div>
+      <div><span data-zh="透明度偏差">Opacity error</span><b id="peakOpacity"></b></div>
+    </div>
+    <canvas id="auditGraph" data-hint="Sampled error over time|各采样时间的实测偏差"></canvas>
+    <p id="worst"></p>
+    <p class="muted" data-zh="对照的是编辑后、简化前的轨迹。白线标出三项读数中最高的一项出现的时间。此处不评估原始视频跟踪精度。">The reference is the edited clip before simplification. The white line marks the largest reading across the three metrics. This check does not measure video tracking accuracy.</p>
+    <div class="dialog-actions"><button id="accurate" data-zh="保留所有帧并重新校验">Keep all frames &amp; recheck</button><button id="report" class="accent"><i data-icon="download"></i><span data-zh="保存报告">Save report</span></button></div>
+  </div>
+</dialog>
+<dialog id="helpDialog">
+  <div class="dialog-head"><h2 data-zh="快速指南">Quick guide</h2><button class="icon bare" data-close data-hint="Close|关闭"><i data-icon="close"></i></button></div>
+  <div class="modal-body guide">
+    <h3 data-zh="01  获取运动">01  Capture</h3>
+    <p data-zh="拖入录屏并框选物体，或在画布上按住绘制。浏览器扩展还可直接采集网页元素。视频仅估算位移和可选的等比缩放。">Drop a recording and box an object, draw on the stage, or pick an element with the extension. Video estimates position and optionally uniform scale.</p>
+    <button id="helpDemo"><i data-icon="film"></i><span data-zh="试用示例视频">Try the sample video</span></button>
+    <h3 data-zh="02  调整与检查">02  Retarget</h3>
+    <p data-zh="用左上角的图标更换预览物体。拖动时间线两端裁剪。锚点决定哪一帧的位移为零。容差越小，保留的关键帧越多。图表各通道单独归一化。">Swap the preview object above the stage. Drag the edges of the timeline to trim. Anchor sets which pose has zero translation. Lower tolerance preserves more keys. Each plot has its own scale.</p>
+    <h3 data-zh="03  带走动效">03  Use it</h3>
+    <p data-zh="选择代码，或复制给 AI 并说明目标组件。HTML 可直接预览，JSON 可再次导入。图片只用来预览，不会导出。">Choose a code format, or copy the AI brief and name your target component. HTML plays standalone. Reopen JSON to edit it. Preview images never enter the export.</p>
+    <div class="keys"><kbd>Space</kbd><span data-zh="播放 / 暂停">Play / pause</span><kbd>← →</kbd><span data-zh="逐帧查看">Step</span><kbd>I / O</kbd><span data-zh="入点 / 出点">Trim</span><kbd>F</kbd><span data-zh="全屏预览">Focus</span><kbd>⌘ / Ctrl Z</kbd><span data-zh="撤销">Undo</span><kbd>Esc</kbd><span data-zh="取消">Cancel</span></div>
+  </div>
+</dialog>
+<script type="module" src="ui/studio.js"></script>
+</body></html>
