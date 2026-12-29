@@ -4,7 +4,7 @@
 
 **从一段录屏、一个网页元素里提取动效，换到自己的组件上，或直接复制给 AI。**
 
-[下载项目](https://github.com/kingsley506/TweenDrop/archive/refs/heads/main.zip) · [安装 Chrome 扩展](#采集网页元素) · [编码助手与 MCP](docs/agents.md) · [English](README.md)
+**[打开中文工作台 ↗](https://kingsley506.github.io/TweenDrop/?lang=zh)** · **[试试样片](https://kingsley506.github.io/TweenDrop/?lang=zh#demo)** · [下载 Chrome 扩展](https://kingsley506.github.io/TweenDrop/TweenDrop-Chrome.zip) · [编码助手与 MCP](docs/agents.md) · [English](README.md)
 
 ![从左边录屏中提取橙色图标的运动，给右边的发送按钮套上同一条轨迹](docs/transfer.gif)
 
@@ -16,7 +16,7 @@
 
 ## 30 秒上手
 
-1. [下载并解压](https://github.com/kingsley506/TweenDrop/archive/refs/heads/main.zip)，双击 **`TweenDrop.html`**。无需注册、安装依赖或配置 API Key，断网也能用。
+1. [在线打开工作台](https://kingsley506.github.io/TweenDrop/?lang=zh)，或[下载离线版](https://kingsley506.github.io/TweenDrop/TweenDrop-Offline.zip)，解压并双击 **`TweenDrop.html`**。无需注册、安装依赖或配置 API Key，断网也能用。
 2. 点击 **试试视频跟踪 → 跟踪运动 → 使用此动效**。内置样片已经框好了目标。
 3. 点击画布左上角的按钮图标，按空格播放。试试改时长、反向播放，或把结束位置设成锚点。
 4. 点 **复制给 AI**，粘贴到编码助手里，补上一句“把这个动效用在加入购物车后的角标上，保留原来的样式和点击事件”。旁边的下拉箭头可以预览说明。
@@ -35,7 +35,7 @@
 
 ### 采集网页元素
 
-1. 在 Chrome 打开 `chrome://extensions`，启用**开发者模式**，点**加载已解压的扩展程序**，选择项目里包含 `manifest.json` 的 **`extension/` 文件夹**。
+1. [下载并解压扩展](https://kingsley506.github.io/TweenDrop/TweenDrop-Chrome.zip)。在 Chrome 打开 `chrome://extensions`，启用**开发者模式**，点**加载已解压的扩展程序**，选择包含 `manifest.json` 的文件夹。如果拿到的是完整源码，就选 **`extension/`**。
 2. 在普通网页打开扩展，点**选取并录制**。悬停高亮目标，用 ↑/↓ 切换嵌套层级。点击选中，等短暂倒计时结束，再触发动效。回车提前结束，Esc 取消。
 3. 录完会打开工作台。调整后点**存入扩展剪贴板**，切到另一个网页，点扩展里的**在此页面试播**，再选目标元素。播完后临时动效自动清除。
 
@@ -50,7 +50,9 @@
 | React、GSAP | 生成 Motion for React 组件或 GSAP 时间线。目标项目分别需要 `motion` 或 `gsap` 依赖。 |
 | HTML、JSON | HTML 双击即可预览，JSON 可在工作台、命令行和编码助手之间传递。 |
 
-项目还带有[可独立使用的技能](skills/tweendrop/SKILL.md)和[本地 MCP 服务](docs/agents.md)。`inspect_motion` 读取运动参数，`fit_easing` 拟合缓动曲线，`export_motion` 生成代码，`compare_motion` 比较两条轨迹。复制给 AI 只会写入剪贴板，由你决定是否发送。
+项目还带有[可独立使用的技能](https://kingsley506.github.io/TweenDrop/TweenDrop-Skill.zip)和[本地 MCP 服务](docs/agents.md)。`inspect_motion` 读取运动参数，`fit_easing` 拟合缓动曲线，`export_motion` 生成代码，`compare_motion` 比较两条轨迹。复制给 AI 只会写入剪贴板，由你决定是否发送。
+
+[技能说明](skills/tweendrop/SKILL.md) · [完整源码](https://github.com/kingsley506/TweenDrop/archive/refs/heads/main.zip) · [下载包校验值](https://kingsley506.github.io/TweenDrop/SHA256SUMS)
 
 ## 命令行示例
 

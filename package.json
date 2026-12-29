@@ -2,6 +2,23 @@
   "name": "tweendrop",
   "version": "1.0.0",
   "description": "A local motion clipboard for people and coding agents. Capture, retarget, export and verify motion.",
+  "homepage": "https://kingsley506.github.io/TweenDrop/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kingsley506/TweenDrop.git"
+  },
+  "keywords": [
+    "animation",
+    "motion-tracking",
+    "css-animation",
+    "chrome-extension",
+    "screen-recording",
+    "mcp",
+    "ai-agents",
+    "developer-tools",
+    "motion-design",
+    "local-first"
+  ],
   "type": "module",
   "private": true,
   "engines": {

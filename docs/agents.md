@@ -12,7 +12,7 @@ In the CLI, `node bin/tweendrop.js export examples/reference.motion.json --forma
 
 ## Give an agent the skill
 
-The [tweendrop skill](../skills/tweendrop) is self-contained. Copy the whole `skills/tweendrop` directory, including its `scripts` folder, into your client's skills directory. For a single repository, use `.agents/skills/tweendrop/` for Codex or `.claude/skills/tweendrop/` for Claude Code. Open the project in a new session so the client can discover it. The bundled script runs with Node.js 20+. Decoding recordings also needs FFmpeg and FFprobe.
+The [tweendrop skill](../skills/tweendrop) is self-contained. [Download the skill ZIP](https://kingsley506.github.io/TweenDrop/TweenDrop-Skill.zip) or use a source checkout. Copy the whole `skills/tweendrop` directory, including its `scripts` folder, into your client's skills directory. For a single repository, use `.agents/skills/tweendrop/` for Codex or `.claude/skills/tweendrop/` for Claude Code. Open the project in a new session so the client can discover it. The bundled script runs with Node.js 20+. Decoding recordings also needs FFmpeg and FFprobe.
 
 Try this from a checkout of the repo.
 
@@ -76,6 +76,6 @@ Supported formats are `css`, `ease`, `react`, `waapi`, `gsap`, `json`, `html` an
 
 ## 中文快速配置
 
-将仓库里的 `skills/tweendrop` 整个目录复制到目标项目的 `.agents/skills/` 或 `.claude/skills/`，保留 `scripts` 子目录。在新会话中让助手使用 tweendrop 技能分析指定视频。只需 Node.js 20+，读取视频另需 FFmpeg 和 FFprobe。
+[下载技能压缩包](https://kingsley506.github.io/TweenDrop/TweenDrop-Skill.zip)并解压，或使用仓库里的 `skills/tweendrop`。将整个 `tweendrop` 目录复制到目标项目的 `.agents/skills/` 或 `.claude/skills/`，保留 `scripts` 子目录。在新会话中让助手使用 tweendrop 技能分析指定视频。只需 Node.js 20+，读取视频另需 FFmpeg 和 FFprobe。
 
 也可以直接在客户端使用上方 MCP 配置，把 `/absolute/path/to/TweenDrop/bin/mcp.js` 换成本地项目的真实绝对路径。MCP 工具接收数值对象，视频由本地 CLI 或网页工作台处理。向其他服务粘贴动效或授权助手读取文件时，请自行确认分享范围。

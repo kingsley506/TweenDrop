@@ -4,7 +4,7 @@
 
 **Copy motion from a screen recording or a live web element. Paste it into code or an AI coding assistant.**
 
-[Download ZIP](https://github.com/kingsley506/TweenDrop/archive/refs/heads/main.zip) · [Chrome extension](#pick-a-web-element) · [Agent skill & MCP](docs/agents.md) · [中文说明](README.zh-CN.md)
+**[Open studio ↗](https://kingsley506.github.io/TweenDrop/?lang=en)** · **[Try the sample video](https://kingsley506.github.io/TweenDrop/?lang=en#demo)** · [Chrome extension](https://kingsley506.github.io/TweenDrop/TweenDrop-Chrome.zip) · [Agent skill & MCP](docs/agents.md) · [中文说明](README.zh-CN.md)
 
 ![An orange tile in a recording and a Send button animated by the exported CSS travel along the same path, side by side.](docs/transfer.gif)
 
@@ -16,7 +16,7 @@ TweenDrop tracks a target, turns its motion into editable keyframes and measures
 
 ## Try it in 30 seconds
 
-1. [Download and unzip the project](https://github.com/kingsley506/TweenDrop/archive/refs/heads/main.zip). Open **`TweenDrop.html`** in your browser. It works offline.
+1. [Open the studio](https://kingsley506.github.io/TweenDrop/?lang=en) or [download the offline app](https://kingsley506.github.io/TweenDrop/TweenDrop-Offline.zip). For the offline version, unzip and open **`TweenDrop.html`**.
 2. Click **Try video tracking → Track motion → Use motion**. The sample comes with a target already selected.
 3. Swap the icon for a button. Press **Space**. Change the duration, mirror the path or anchor it at the end.
 4. Copy the CSS, open **Ease** for just the timing curve, or use **Copy for AI**. Click **Verify CSS** to check the browser's actual interpolation.
@@ -33,7 +33,7 @@ TweenDrop tracks a target, turns its motion into editable keyframes and measures
 
 ### Pick a web element
 
-1. Unzip the project. Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select the **`extension/` folder** containing `manifest.json`.
+1. [Download the extension](https://kingsley506.github.io/TweenDrop/TweenDrop-Chrome.zip) and unzip it. Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. In a source checkout this is **`extension/`**.
 2. On an ordinary web page, open TweenDrop and click **Pick & record**. Hover to highlight. Use ↑/↓ to move through nested elements. Click to select, then trigger the animation after the short countdown. Press **Enter** to finish early or **Esc** to cancel.
 3. The studio opens automatically. Edit, then choose **Send to extension clipboard**. On a target page, choose **Preview on this page** and click the destination. The temporary effect clears after one play.
 
@@ -45,7 +45,9 @@ Click the arrow beside **Copy for AI** to inspect the brief. It contains timed n
 
 > Apply this to the cart badge when a product is added. Keep its current colors and click handler. Verify the replay at the supplied timestamps.
 
-The [standalone skill](skills/tweendrop/SKILL.md) lets an agent measure local recordings directly. The [stdio MCP server](docs/agents.md) offers `inspect_motion`, `fit_easing`, `export_motion` and `compare_motion`. Both share the editor's motion format.
+The [standalone skill](https://kingsley506.github.io/TweenDrop/TweenDrop-Skill.zip) lets an agent measure local recordings directly. The [stdio MCP server](docs/agents.md) offers `inspect_motion`, `fit_easing`, `export_motion` and `compare_motion`. Both share the editor's motion format.
+
+[Skill instructions](skills/tweendrop/SKILL.md) · [Download source](https://github.com/kingsley506/TweenDrop/archive/refs/heads/main.zip) · [ZIP checksums](https://kingsley506.github.io/TweenDrop/SHA256SUMS)
 
 ## Use the CLI
 
