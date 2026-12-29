@@ -14,6 +14,8 @@
 
 试试直接把运动测出来。上图左边是录屏，右边是浏览器用导出的 CSS 播放的按钮。图标没有复制过去，按钮沿着相同的路线、按相同的节奏移动。
 
+[直接编辑上图的发送按钮 ↗](https://kingsley506.github.io/TweenDrop/#m1.AYcoAOqIBNaRCMCaDNaRCOqIBOqIBNaRCOqIBOyIBOqIBOqIBOyIBOqIBMCaDOqIBOyIBOqIBOqIBOyIBOqIBOqIBOyIBKqjEOqIBOyIBNSRCNaRCNaRCOqIBNaRCOqIBNaRCNSRCMCaDNaRCOqIBNaRCNaRCOqIBADsBug5hLwB_rsB3nLedrqSAtSVAeCdAaKoAeCwAai0AYi-AcLWBOzRAdLXAYbaAfrcAZTeAczfAeLiAdjkAbCMB-jgAcTeAaq0A4ysA-qVA7DBAdbzAtquAarEAqyiApTvAoa7AcxKlHLaPJAFALUDnx2bYtVrm0bFU6neAaePAeuqAe_EAd3gAfX4Aa-RAtXhBoGIAp_wAb_EAbWYAe1gjyvABZ4otNMCoD66I4kF01bbW6sdwgS2K5CQAdTWAfzuAurZAdhdyosBgEnsBtIPXwI5FAkCAAEAIhUKBAsWEwgEEh0BAggEEAsFAwoRAgQLDA0ZFhAo)，打开后按空格，可以回放从样片中提取的 40 个关键帧。
+
 ## 30 秒上手
 
 1. [在线打开工作台](https://kingsley506.github.io/TweenDrop/?lang=zh)，或[下载离线版](https://kingsley506.github.io/TweenDrop/TweenDrop-Offline.zip)，解压并双击 **`TweenDrop.html`**。无需注册、安装依赖或配置 API Key，断网也能用。
@@ -41,6 +43,12 @@
 
 扩展使用 `activeTab`、`scripting` 和 `storage` 权限，无需长期读取所有站点。浏览器内置页和扩展商店限制脚本注入。最近一次采集和试播数据只保存在浏览器会话中。
 
+## 用一个链接把动效发给同事
+
+点 **分享 → 复制链接**。对方打开后可以改节奏、换组件、导出代码。也可以在离线版点 **导入**，粘贴后点 **打开链接**。关键帧放在网址 `#` 后面，生成链接无需联网。链接里没有录屏、网页内容、文件路径或自定义图片。拿到链接的人都能读取动效，私密内容请勿发到公开讨论区。
+
+[链接格式和长度限制](docs/motion.md#motion-links) · [在命令行读取链接](docs/agents.md#receive-a-motion-link)
+
 ## 交给 AI，或者直接拿代码
 
 | 格式 | 适用场景 |
@@ -48,9 +56,10 @@
 | CSS、JS | 将 `.tweendrop` 用在独立包裹层上，或使用可取消的 Web Animations 函数。 |
 | Ease | 只取运动节奏。输出 `linear()`、拟合的贝塞尔曲线及其误差。数据符合欠阻尼弹簧模型时还会给出刚度和阻尼估计。 |
 | React、GSAP | 生成 Motion for React 组件或 GSAP 时间线。目标项目分别需要 `motion` 或 `gsap` 依赖。 |
+| 共享链接 | 把关键帧直接发给同事，或交给支持 TweenDrop 的编码助手。 |
 | HTML、JSON | HTML 双击即可预览，JSON 可在工作台、命令行和编码助手之间传递。 |
 
-项目还带有[可独立使用的技能](https://kingsley506.github.io/TweenDrop/TweenDrop-Skill.zip)和[本地 MCP 服务](docs/agents.md)。`inspect_motion` 读取运动参数，`fit_easing` 拟合缓动曲线，`export_motion` 生成代码，`compare_motion` 比较两条轨迹。复制给 AI 只会写入剪贴板，由你决定是否发送。
+项目还带有[可独立使用的技能](https://kingsley506.github.io/TweenDrop/TweenDrop-Skill.zip)和[本地 MCP 服务](docs/agents.md)。`read_motion_link` 在本地解码动效链接，`inspect_motion` 读取运动参数，`fit_easing` 拟合缓动曲线，`export_motion` 生成代码，`compare_motion` 比较两条轨迹。复制给 AI 只会写入剪贴板，由你决定是否发送。
 
 [技能说明](skills/tweendrop/SKILL.md) · [完整源码](https://github.com/kingsley506/TweenDrop/archive/refs/heads/main.zip) · [下载包校验值](https://kingsley506.github.io/TweenDrop/SHA256SUMS)
 
@@ -70,6 +79,7 @@ node bin/tweendrop.js inspect take.json
 node bin/tweendrop.js export take.json --distance 0.5 --format html > preview.html
 node bin/tweendrop.js export take.json --format css > motion.css
 node bin/tweendrop.js export take.json --format prompt --lang zh > motion.md
+node bin/tweendrop.js export take.json --format link > motion-link.txt
 
 # 与已知坐标比较，误差超出任一限值时返回退出码 2
 node bin/tweendrop.js compare examples/reference.motion.json take.json --max-error 1 --max-delay 1

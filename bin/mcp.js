@@ -5,6 +5,7 @@
  */
 import { analyze, compare, edit, parseClip, simplify } from "../extension/lib/clip.js";
 import { timing } from "../extension/lib/easing.js";
+import { readMotionLink, MAX_LINK } from "../extension/lib/link.js";
 import { FORMATS, render } from "../extension/lib/export.js";
 
 const clip = {
@@ -42,6 +43,12 @@ const options = {
 };
 const tools = [
   [
+    "read_motion_link",
+    "Decode a TweenDrop #m1. link into numeric keyframes locally. No URL is fetched.",
+    { link: { type: "string", maxLength: MAX_LINK } },
+    ["link"],
+  ],
+  [
     "inspect_motion",
     "Measure a clip's timing, ranges, path length and low confidence count.",
     { clip },
@@ -55,7 +62,7 @@ const tools = [
   ],
   [
     "export_motion",
-    "Retarget a numeric clip, simplify it and generate code. Use json with tolerance=0 to keep all samples.",
+    "Retarget a numeric clip and generate code or a local motion link. Set tolerance=0 to preserve all samples.",
     {
       clip,
       format: { type: "string", enum: FORMATS },
@@ -85,6 +92,8 @@ const tools = [
 
 function run(name, a) {
   switch (name) {
+    case "read_motion_link":
+      return JSON.stringify(readMotionLink(a.link).clip);
     case "inspect_motion":
       return JSON.stringify(analyze(parseClip(a.clip)));
     case "compare_motion":
@@ -134,7 +143,7 @@ function request(line) {
           ? params.protocolVersion
           : versions[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "tweendrop", version: "1.0.0" },
+        serverInfo: { name: "tweendrop", version: "1.1.0" },
       },
     });
   if (method === "ping") return send({ id, result: {} });

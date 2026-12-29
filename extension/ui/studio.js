@@ -13,6 +13,7 @@ import {
   edit,
   simplify,
 } from "../lib/clip.js";
+import { motionLink, readMotionLink, PREFIX } from "../lib/link.js";
 import { PRESETS } from "../lib/presets.js";
 import { render } from "../lib/export.js";
 import { icon, initIcons } from "./icons.js";
@@ -132,7 +133,7 @@ $("language").onclick = () => {
   refresh();
 };
 
-function load(clip, { name = "custom", shape = "tile", trim = false } = {}) {
+function load(clip, { name = "custom", shape = "tile", trim = false, shared = false } = {}) {
   pause();
   cancelSketch();
   raw = parseClip(clip);
@@ -150,7 +151,8 @@ function load(clip, { name = "custom", shape = "tile", trim = false } = {}) {
     flipX: false,
     flipY: false,
     channels: [...CHANNELS],
-    tolerance: 0.75,
+    // A shared link contains the sender's exported keys. Do not simplify them twice.
+    tolerance: shared ? 0 : 0.75,
   };
   opts = structuredClone(initial);
   history = [];
@@ -626,7 +628,7 @@ function download(content, name) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 async function copy(kind) {
-  const content = render(output, kind, lang);
+  const content = kind === "link" ? $("motionURL").value : render(output, kind, lang);
   try {
     await navigator.clipboard.writeText(content);
   } catch {
@@ -644,6 +646,12 @@ async function copy(kind) {
       field.remove();
     }
     if (!success) {
+      if (kind === "link") {
+        $("motionURL").focus();
+        $("motionURL").select();
+        toast(tr("Press Ctrl / ⌘ C to copy.", "按 Ctrl / ⌘ C 复制。"));
+        return;
+      }
       full(kind);
       const range = document.createRange();
       range.selectNodeContents($("fullCode"));
@@ -653,6 +661,11 @@ async function copy(kind) {
       toast(tr("Press Ctrl / ⌘ C to copy.", "按 Ctrl / ⌘ C 复制。"));
       return;
     }
+  }
+  if (kind === "link") {
+    $("linkDialog").close();
+    toast(tr("Motion link copied.", "动效链接已复制。"));
+    return;
   }
   toast(
     kind === "prompt"
@@ -675,6 +688,64 @@ $("copy").onclick = () => copy(format);
 $("download").onclick = () => save(format);
 $("fullCopy").onclick = () => copy(dialogFormat);
 $("fullDownload").onclick = () => save(dialogFormat);
+
+$("share").onclick = () => {
+  const field = $("motionURL"),
+    info = $("linkInfo");
+  field.value = "";
+  try {
+    field.value = motionLink(output, view.type);
+    const n = output.frames.length,
+      length = field.value.length,
+      long = length > 2048;
+    info.classList.toggle("warn", long);
+    info.textContent = tr(
+      `${n} keyframes · ${length} characters` +
+        (long ? ". Some apps shorten long links. Save JSON if needed." : ""),
+      `${n} 个关键帧 · ${length} 个字符` + (long ? "。部分应用会截断长链接，可改用 JSON 文件。" : ""),
+    );
+  } catch {
+    info.classList.add("warn");
+    info.textContent = tr(
+      "Too many keyframes for a link. Save as JSON, trim the clip or increase tolerance.",
+      "关键帧太多，链接过长。可保存为 JSON，或者裁剪片段、调高容差。",
+    );
+  }
+  field.hidden = $("linkCopy").hidden = !field.value;
+  showDialog("linkDialog");
+};
+$("motionURL").onclick = () => $("motionURL").select();
+$("linkCopy").onclick = () => copy("link");
+$("linkJSON").onclick = () => save("json");
+
+function openShared(text) {
+  let data;
+  try {
+    data = readMotionLink(text.trim());
+  } catch {
+    toast(tr("Check the link. It may be incomplete.", "无法打开，请检查动效链接是否完整。"));
+    return;
+  }
+  if ($("openDialog").open) $("openDialog").close();
+  $("importURL").value = "";
+  currentPreset = "custom";
+  focusStage(false);
+  load(data.clip, { shape: data.shape, shared: true });
+  if (!sourceStats.lowConfidenceFrames)
+    toast(tr("Motion loaded. Press play to preview.", "已载入动效，点击播放即可预览。"));
+}
+$("readLink").onclick = () => openShared($("importURL").value);
+$("importURL").onkeydown = (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    event.stopPropagation();
+    $("readLink").click();
+  }
+};
+window.addEventListener("hashchange", () => {
+  if (location.hash.startsWith(PREFIX) && !document.querySelector("dialog[open]"))
+    openShared(location.hash);
+});
 
 const media = createMediaPanel({ tr, toast, onTake: useClip, pause });
 setupRecording({ tr, toast, pause, open: (file) => media.open(file) });
@@ -767,7 +838,8 @@ window.addEventListener("keydown", (e) => {
 async function boot() {
   const example = location.hash.slice(1);
   selectPreset(Object.hasOwn(PRESETS, example) ? example : "flight");
-  if (example === "demo") await media.open();
+  if (location.hash.startsWith(PREFIX)) openShared(location.hash);
+  else if (example === "demo") await media.open();
   if (!inExtension) return;
   $("send").hidden = false;
   $("send").onclick = async () => {

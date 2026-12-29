@@ -28,3 +28,9 @@ npm run benchmark
 When reporting tracking problems, include the browser, video dimensions, selected region, timestamps, and a small synthetic reproduction or a clip you can share. Keep personal recordings, page content, tokens and unrelated files out of issues and pull requests.
 
 The core contribution constraints are reproducible measurements, a usable offline app and explicit user control over capture. New export formats should have a runnable example or playback test. Changes to the clip schema should document compatibility.
+
+## Rebuild the public downloads
+
+In a Git checkout with the development dependencies installed, run `npm run package`. This also needs Python 3.9+ with its standard library. It rebuilds the studio and skill, then writes the static site, three ZIPs and `SHA256SUMS` under `dist/`. It makes no deployment or network request. The packager only includes tracked paths from the extension and skill folders, plus the license and offline app. Stage new source files before packaging a local change.
+
+Run `cd dist && shasum -a 256 -c SHA256SUMS` on macOS, or `cd dist && sha256sum -c SHA256SUMS` on Linux. To compare with published downloads, use the [published checksums](https://kingsley506.github.io/TweenDrop/SHA256SUMS). ZIP timestamps and modes are fixed. Different compression libraries may produce different ZIP bytes, so compare individual files if the local encoder differs.

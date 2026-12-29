@@ -12,6 +12,7 @@ import {
 } from "../extension/lib/clip.js";
 import { FORMATS, render } from "../extension/lib/export.js";
 import { timing } from "../extension/lib/easing.js";
+import { STUDIO, PREFIX, readMotionLink } from "../extension/lib/link.js";
 import { trackFile } from "./video.js";
 
 const help = `TweenDrop · capture, retarget and verify motion locally
@@ -28,12 +29,22 @@ Edit flags for export or video:
   --anchor start|end|origin          --reverse       --flip-x --flip-y
   --smooth MS   --channels x,y,sx,sy,r,o   --tolerance 0.75   --lang en|zh
 
-Use "-" for JSON stdin. Output goes to stdout. Video needs local ffmpeg and ffprobe.
+Use a quoted TweenDrop link in place of a JSON file. Links are decoded locally.
+Use "-" for JSON or link stdin. Output goes to stdout. Video needs local ffmpeg and ffprobe.
 Times are milliseconds except --start and --seconds. Video box uses source pixels.
 Export defaults to CSS and 0.75 tolerance. Video defaults to unsimplified JSON.
 Comparison exits 2 if a specified maximum pose error or time difference is exceeded.`;
 
+function fromText(text) {
+  const value = text.trim();
+  if (value.startsWith(STUDIO) || value.startsWith(PREFIX)) return readMotionLink(value).clip;
+  return parseClip(value);
+}
+
 async function read(file) {
+  if (file.startsWith(STUDIO) || file.startsWith(PREFIX)) return readMotionLink(file).clip;
+  if (/^[a-z]+:\/\//i.test(file))
+    throw new Error("Only local clips and TweenDrop links are supported.");
   if (file === "-") {
     const chunks = [];
     let size = 0;
@@ -41,11 +52,11 @@ async function read(file) {
       if ((size += data.length) > LIMITS.bytes) throw new Error("Clip too large.");
       chunks.push(data);
     }
-    return parseClip(Buffer.concat(chunks).toString("utf8"));
+    return fromText(Buffer.concat(chunks).toString("utf8"));
   }
   const info = await stat(file);
   if (!info.isFile() || info.size > LIMITS.bytes) throw new Error("Expected a JSON file up to 1 MB.");
-  return parseClip(await readFile(file, "utf8"));
+  return fromText(await readFile(file, "utf8"));
 }
 const json = (x) => console.log(JSON.stringify(x, null, 2));
 const numeric = (s, name) => {

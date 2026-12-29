@@ -20,6 +20,7 @@
     <button class="bare icon" id="help" data-hint="Quick guide (?)|快速指南 (?)"><i data-icon="help"></i></button>
     <button class="bare" id="language" data-hint="Switch language|切换语言">中文</button>
     <div class="divider"></div>
+    <button id="share" data-hint="Share motion link|分享动效链接"><i data-icon="link"></i><span data-zh="分享">Share</span></button>
     <div class="ai-split"><button class="accent" id="agent"><i data-icon="spark"></i><span data-zh="复制给 AI">Copy for AI</span></button><button class="accent icon" id="readBrief" data-hint="Review AI brief|查看 AI 动效说明"><i data-icon="down"></i></button></div>
   </header>
   <main>
@@ -146,11 +147,25 @@
 <div id="drop" hidden><i data-icon="upload"></i><strong data-zh="拖入视频或动效 JSON 文件">Drop a video or motion JSON</strong></div>
 <div id="toast" role="status" hidden></div>
 
+<dialog id="linkDialog" aria-labelledby="linkTitle">
+  <div class="dialog-head"><h2 id="linkTitle" data-zh="分享动效链接">Share motion link</h2><button class="icon bare" data-close data-hint="Close|关闭"><i data-icon="close"></i></button></div>
+  <div class="modal-body">
+    <p data-zh="任何拿到链接的人都能预览、编辑和导出这些关键帧。链接在本地生成，不含原视频、网页内容或自定义图片。">Anyone with the link can preview, edit and export these keyframes. The link is built locally and leaves out the recording, page content and custom images.</p>
+    <input type="text" class="link-field" id="motionURL" readonly spellcheck="false" autocomplete="off" data-hint="Editable motion link|可编辑的动效链接">
+    <p id="linkInfo" class="muted"></p>
+    <div class="dialog-actions">
+      <button id="linkJSON"><i data-icon="download"></i><span data-zh="保存 JSON">Save JSON</span></button>
+      <button id="linkCopy" class="accent"><i data-icon="copy"></i><span data-zh="复制链接">Copy link</span></button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="openDialog">
   <div class="dialog-head"><h2 data-zh="导入动效">Import motion</h2><button class="icon bare" data-close data-hint="Close|关闭"><i data-icon="close"></i></button></div>
   <div class="modal-body">
     <button class="file-area" id="choose"><i data-icon="upload"></i><strong data-zh="选择文件或拖到这里">Choose a file or drop it here</strong><small data-zh="MP4、WebM、浏览器支持的视频、动效 JSON">MP4, WebM, browser-playable video, motion JSON</small></button>
     <button class="wide" id="tryDemo"><i data-icon="film"></i><span data-zh="用内置 MP4 试一次跟踪">Try tracking a sample MP4</span><i data-icon="right"></i></button>
+    <div class="inline"><input type="text" id="importURL" class="link-field" spellcheck="false" autocomplete="off" placeholder="https://…/#m1.…" data-hint="Paste a TweenDrop link|粘贴 TweenDrop 链接"><button id="readLink"><i data-icon="link"></i><span data-zh="打开链接">Open link</span></button></div>
     <p class="muted" data-zh="文件只在当前设备上处理。请选择你有权使用的素材。">Files stay on this device. Use material you have permission to analyze.</p>
   </div>
 </dialog>

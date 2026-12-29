@@ -1,6 +1,6 @@
 ---
 name: tweendrop
-description: Extract measured UI motion from a local screen recording or a TweenDrop JSON clip. Use to reproduce a transition, infer its easing or spring, retarget it to a different component, or check animation drift against a reference.
+description: Extract measured UI motion from a local screen recording, TweenDrop motion link or JSON clip. Use to reproduce a transition, infer its easing or spring, retarget it to a different component, or check animation drift against a reference.
 ---
 
 # TweenDrop
@@ -9,7 +9,7 @@ Resolve `scripts/tweendrop.mjs` relative to this skill. It runs on Node.js 20+ w
 
 ## Measure
 
-For a `tweendrop/1` JSON clip, start with `inspect`. For a recording, locate the requested time range and inspect the first frame of that range. Choose a tight box around one distinct object, including a sliver of its boundary. Use source pixels in `left,top,width,height` order. The values below illustrate the syntax.
+For a `tweendrop/1` JSON clip or a TweenDrop `#m1.` link, start with `inspect`. Pass the link via stdin or as a quoted input in place of a filename. The script decodes it offline. Use `--tolerance 0` to keep every shared key. For a recording, locate the requested time range and inspect the first frame of that range. Choose a tight box around one distinct object, including a sliver of its boundary. Use source pixels in `left,top,width,height` order. The values below illustrate the syntax.
 
 ```sh
 ffmpeg -loglevel error -ss 0.5 -i input.mp4 -frames:v 1 frame.png
@@ -28,6 +28,8 @@ node "$TD" export take.json --format html > preview.html
 ```
 
 Use `--anchor end` for entrances and `--anchor start` for departures. Preserve synchronized delays across several layers by keeping their original durations and leading holds. Use `--distance` to convert source pixels to CSS pixels when the recording is scaled. Use `--format ease` for timing alone, or `css`, `waapi`, `react` and `gsap` for the actual trajectory. Keep the measured nonuniform timestamps with linear interpolation. The optional spring estimate and fitted Bézier approximate a scalar projection, so check their fit before substituting them for a curved path.
+
+When asked for a shareable result, `--format link` encodes the exported numeric motion in a URL. Anyone with that URL can read the keys. Return the link to the requester and keep private motion out of public posts.
 
 Apply to the requested component in its existing framework. Keep existing layout, transforms and interactions intact by adding a centered wrapper where appropriate. Respect reduced motion and dispose of transient animations.
 

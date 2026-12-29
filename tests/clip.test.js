@@ -161,7 +161,8 @@ test("all examples roundtrip and every export is self contained", () => {
     for (const format of FORMATS) {
       const value = render(clip, format);
       assert.ok(value.length > 50);
-      assert.doesNotMatch(value, /NaN|Infinity|undefined|https?:\/\//);
+      assert.doesNotMatch(value, /NaN|Infinity|undefined/);
+      if (format !== "link") assert.doesNotMatch(value, /https?:\/\//);
     }
     const keys = webFrames(clip);
     assert.equal(keys[0].offset, 0);

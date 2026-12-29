@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { serve } from "../scripts/serve.js";
 import { compare, parseClip, sample } from "../extension/lib/clip.js";
+import { motionLink, readMotionLink } from "../extension/lib/link.js";
 import { PRESETS } from "../extension/lib/presets.js";
 import { render } from "../extension/lib/export.js";
 import { transform } from "esbuild";
@@ -128,6 +129,43 @@ try {
   await p.setInputFiles("#art", "extension/icons/128.png");
   await p.waitForSelector('[data-shape="custom"][aria-pressed=true]');
   assert.ok(!(await p.textContent("#code")).includes("data:image"));
+  const sent = await json(p);
+  await p.click("#share");
+  const urlText = await p.inputValue("#motionURL");
+  assert.deepEqual(readMotionLink(urlText).clip.frames, sent.frames);
+  assert.equal(readMotionLink(urlText).shape, "tile");
+  await p.click("#linkCopy");
+  await p.waitForSelector("#linkDialog", { state: "hidden" });
+  assert.equal(await p.evaluate(() => navigator.clipboard.readText()), urlText);
+  const receiver = await pageFor({ locale: "zh-CN", viewport: { width: 320, height: 640 } });
+  await receiver.context().setOffline(true);
+  await receiver.goto(offline + new URL(urlText).hash);
+  assert.deepEqual((await json(receiver)).frames, sent.frames);
+  assert.equal(await receiver.inputValue("#tolerance"), "0");
+  await receiver.click("#share");
+  assert.equal(await receiver.inputValue("#motionURL"), urlText);
+  assert.equal(
+    await receiver.evaluate(
+      () =>
+        document.querySelector("#linkDialog").scrollWidth <=
+        document.querySelector("#linkDialog").clientWidth,
+    ),
+    true,
+  );
+  await receiver.keyboard.press("Escape");
+  await receiver.click("#import");
+  await receiver.fill("#importURL", "https://example.org/invalid");
+  await receiver.click("#readLink");
+  assert.match(await receiver.textContent("#toast"), /无法打开/);
+  assert.equal(await receiver.isVisible("#openDialog"), true);
+  const spring = PRESETS.spring();
+  await receiver.fill("#importURL", motionLink(spring, "button"));
+  await receiver.press("#importURL", "Enter");
+  assert.deepEqual((await json(receiver)).frames, spring.frames);
+  assert.equal(await receiver.getAttribute('[data-shape="button"]', "aria-pressed"), "true");
+  await receiver.close();
+  log("Share exact exported keys, leave custom artwork out, and open the link offline on mobile");
+
   await p.setInputFiles("#file", {
     name: "bad.json",
     mimeType: "application/json",

@@ -30,7 +30,7 @@ test("CLI nonzero exits distinguish bad data from motion drift", () => {
   assert.equal(cli(["export", reference, "--format", "bogus"]).status, 1);
   assert.equal(cli(["video", "demo.mp4", "--box", "0,1,2"]).status, 1);
 });
-test("MCP handshake, list, four numeric tools, invalid inputs and protocol errors", () => {
+test("MCP handshake, list, five local tools, invalid inputs and protocol errors", () => {
   const msg = (id, method, params) => JSON.stringify({ jsonrpc: "2.0", id, method, params });
   const call = (id, name, args) => msg(id, "tools/call", { name, arguments: args });
   const lines = [
@@ -57,7 +57,7 @@ test("MCP handshake, list, four numeric tools, invalid inputs and protocol error
   assert.equal(out.length, 11);
   const answer = (i) => out[i - 1].result.content[0].text;
   assert.equal(out[0].result.protocolVersion, "2025-06-18");
-  assert.equal(out[1].result.tools.length, 4);
+  assert.equal(out[1].result.tools.length, 5);
   assert.equal(JSON.parse(answer(3)).frames, clip.frames.length);
   assert.ok(JSON.parse(answer(4)).spring.stiffness > 200);
   assert.match(answer(5), /750ms/);

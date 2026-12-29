@@ -1477,3 +1477,41 @@ kbd {
     font-size: 9px;
   }
 }
+
+#share {
+  height: 36px;
+}
+.link-field {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  border-radius: 8px;
+  color: var(--ink);
+  border: 1px solid #414348;
+  background: #141517;
+  font: 12px var(--mono);
+  padding: 8px 10px;
+}
+#motionURL {
+  width: 100%;
+}
+#linkInfo.warn {
+  color: #ffb790;
+}
+@media (max-width: 675px) {
+  #share {
+    background: transparent;
+    border: 0;
+    min-width: 27px;
+    padding: 0 5px;
+    color: #d8d9dc;
+  }
+  #share span {
+    display: none;
+  }
+}
+@media (max-width: 385px) {
+  #help.bare {
+    display: none;
+  }
+}

@@ -88,26 +88,37 @@ function ball(c) {
   c.stroke();
 }
 function button(c) {
-  c.fillStyle = "#1c1d1b";
+  c.fillStyle = "#fefefe";
   c.beginPath();
-  c.roundRect(-79, -28, 158, 56, 28);
+  c.roundRect(-79, -33, 158, 66, 33);
   c.fill();
-  c.fillStyle = "white";
-  c.font = "600 19px system-ui";
+  c.strokeStyle = "#25262440";
+  c.lineWidth = 1.25;
+  c.stroke();
+  c.fillStyle = "#17181a";
+  c.font = "650 25px system-ui";
   c.textBaseline = "middle";
   c.textAlign = "center";
-  c.fillText("Continue", -13, 0);
-  c.strokeStyle = "#ff7144";
-  c.lineWidth = 2.5;
-  c.lineCap = "round";
-  c.lineJoin = "round";
-  c.beginPath();
-  c.moveTo(40, 0);
-  c.lineTo(55, 0);
-  c.moveTo(48, -7);
-  c.lineTo(55, 0);
-  c.lineTo(48, 7);
-  c.stroke();
+  c.fillText("Send", -21, 0);
+  poly(
+    c,
+    [
+      [23, -3],
+      [51, -14],
+      [39, 15],
+      [35, 1],
+    ],
+    "#ff5e25",
+  );
+  poly(
+    c,
+    [
+      [35, 1],
+      [51, -14],
+      [33, 0],
+    ],
+    "#c6330d",
+  );
 }
 function shape(c, type, art) {
   if (type === "plane") plane(c);
@@ -157,7 +168,7 @@ export function showStage(
     [minX, maxX] = extents(v, "x"),
     [minY, maxY] = extents(v, "y");
   const maxScale = Math.max(...v.map((f) => Math.max(f.sx, f.sy)), 1);
-  const radius = { plane: 87, button: 85, ball: 48, tile: 59, custom: 99 }[type];
+  const radius = { plane: 87, button: 87, ball: 48, tile: 59, custom: 99 }[type];
   const left = 20,
     top = 57,
     bottom = 31;

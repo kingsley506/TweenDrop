@@ -1,6 +1,6 @@
 {
   "name": "tweendrop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A local motion clipboard for people and coding agents. Capture, retarget, export and verify motion.",
   "homepage": "https://kingsley506.github.io/TweenDrop/",
   "repository": {
@@ -41,7 +41,8 @@
     "mcp": "node bin/mcp.js",
     "test:extension": "node tests/extension.js",
     "benchmark": "node scripts/benchmark.js",
-    "sample": "node scripts/sample.js"
+    "sample": "node scripts/sample.js",
+    "package": "npm run build && python3 scripts/package.py"
   },
   "license": "MIT",
   "devDependencies": {

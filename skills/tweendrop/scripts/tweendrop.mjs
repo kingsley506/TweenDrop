@@ -245,6 +245,97 @@ var init_clip = __esm({
   }
 });
 
+// extension/lib/link.js
+function pack(bytes, value) {
+  while (value >= 128) {
+    bytes.push(value & 127 | 128);
+    value >>>= 7;
+  }
+  bytes.push(value);
+}
+function motionLink(input, shape = "tile") {
+  const { frames } = parseClip(input);
+  const values = fields.map(
+    ([key, units, initial]) => frames.map((f) => f[key] === void 0 ? initial : Math.round(f[key] * units))
+  );
+  const bytes = [Math.max(0, shapes.indexOf(shape)), 0];
+  pack(bytes, frames.length);
+  for (const [i, column] of values.entries()) {
+    let previous = fields[i][2];
+    if (column.every((n) => n === previous)) continue;
+    bytes[1] |= 1 << i;
+    for (const n of column) {
+      const delta = n - previous;
+      pack(bytes, delta >= 0 ? 2 * delta : -2 * delta - 1);
+      previous = n;
+    }
+  }
+  if (STUDIO.length + PREFIX.length + Math.ceil(bytes.length * 4 / 3) > MAX_LINK)
+    throw new RangeError("Motion link is too long. Export JSON or simplify the clip.");
+  const data = btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  return STUDIO + PREFIX + data;
+}
+function invalid() {
+  throw new Error("Incomplete or invalid TweenDrop link.");
+}
+function readMotionLink(value) {
+  if (typeof value !== "string" || value.length > MAX_LINK) invalid();
+  const fragment = value.startsWith(STUDIO) ? value.slice(STUDIO.length) : value;
+  if (!fragment.startsWith(PREFIX) || STUDIO.length + fragment.length > MAX_LINK) invalid();
+  const text = fragment.slice(PREFIX.length);
+  if (!/^[A-Za-z0-9_-]+$/.test(text) || text.length % 4 === 1) invalid();
+  const bytes = atob(text.replaceAll("-", "+").replaceAll("_", "/"));
+  const shape = shapes[bytes.charCodeAt(0)], mask = bytes.charCodeAt(1);
+  if (!shape || !(mask & 1)) invalid();
+  let cursor = 2;
+  function unpack() {
+    let value2 = 0;
+    for (let i = 0; i < 5; i++) {
+      if (cursor >= bytes.length) invalid();
+      const byte = bytes.charCodeAt(cursor++);
+      value2 += (byte & 127) * 128 ** i;
+      if (byte < 128) return value2;
+    }
+    invalid();
+  }
+  const count = unpack();
+  if (count < 2 || count > LIMITS.frames || count > bytes.length - cursor) invalid();
+  const frames = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
+  for (const [i, [key, units, initial]] of fields.entries()) {
+    if (!(mask & 1 << i)) continue;
+    let n = initial;
+    for (const frame of frames) {
+      const delta = unpack();
+      n += delta % 2 === 0 ? delta / 2 : -(delta + 1) / 2;
+      if (key !== "q" || n !== -1) frame[key] = n / units;
+    }
+  }
+  if (cursor !== bytes.length) invalid();
+  const clip2 = makeClip(frames);
+  if (motionLink(clip2, shape) !== STUDIO + fragment) invalid();
+  return { clip: clip2, shape };
+}
+var STUDIO, PREFIX, MAX_LINK, shapes, fields;
+var init_link = __esm({
+  "extension/lib/link.js"() {
+    init_clip();
+    STUDIO = "https://kingsley506.github.io/TweenDrop/";
+    PREFIX = "#m1.";
+    MAX_LINK = 8e3;
+    shapes = ["tile", "button", "plane", "ball"];
+    fields = [
+      ["t", 1e3, 0],
+      ["x", 1e3, 0],
+      ["y", 1e3, 0],
+      ["sx", 1e5, 1e5],
+      ["sy", 1e5, 1e5],
+      ["r", 1e3, 0],
+      ["o", 1e5, 1e5],
+      ["q", 1e3, -1]
+    ];
+  }
+});
+
 // extension/lib/easing.js
 function progressCurve(clip2) {
   const v = clip2.frames, a = v[0], b = last(v);
@@ -262,14 +353,14 @@ function progressCurve(clip2) {
     axis = "path length";
     values = lengths.map((x) => x / path);
   } else {
-    const fields = [
+    const fields2 = [
       ["sx", 50],
       ["sy", 50],
       ["r", Math.PI / 3.6],
       ["o", 100]
     ];
     let score2 = 0;
-    for (const [key, factor] of fields) {
+    for (const [key, factor] of fields2) {
       const delta = Math.abs(b[key] - a[key]) * factor;
       if (delta > score2) {
         axis = key;
@@ -280,7 +371,7 @@ function progressCurve(clip2) {
     else {
       let sum = 0;
       values = v.map((f, i) => {
-        if (i) sum += Math.hypot(...fields.map(([k, m]) => (f[k] - v[i - 1][k]) * m));
+        if (i) sum += Math.hypot(...fields2.map(([k, m]) => (f[k] - v[i - 1][k]) * m));
         return sum;
       });
       if (sum < 1e-4) return null;
@@ -569,6 +660,8 @@ function render(input, format = "css", lang = "en") {
       return prompt(c, lang);
     case "json":
       return JSON.stringify(c, null, 2);
+    case "link":
+      return motionLink(c);
     case "html":
       return html(c);
     default:
@@ -579,8 +672,9 @@ var FORMATS, transform, offset, needsOpacity;
 var init_export = __esm({
   "extension/lib/export.js"() {
     init_clip();
+    init_link();
     init_easing();
-    FORMATS = ["css", "ease", "waapi", "react", "gsap", "json", "prompt", "html"];
+    FORMATS = ["css", "ease", "waapi", "react", "gsap", "json", "prompt", "html", "link"];
     transform = (f) => `translate(${f.x}px, ${f.y}px) rotate(${f.r}deg) scale(${f.sx}, ${f.sy})`;
     offset = (c, f) => round(f.t / duration(c), 9);
     needsOpacity = (c) => c.frames.some((f) => f.o !== 1);
@@ -591,6 +685,8 @@ var init_export = __esm({
 var mcp_exports = {};
 function run2(name, a) {
   switch (name) {
+    case "read_motion_link":
+      return JSON.stringify(readMotionLink(a.link).clip);
     case "inspect_motion":
       return JSON.stringify(analyze(parseClip(a.clip)));
     case "compare_motion":
@@ -634,7 +730,7 @@ function request(line) {
       result: {
         protocolVersion: versions.includes(params?.protocolVersion) ? params.protocolVersion : versions[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "tweendrop", version: "1.0.0" }
+        serverInfo: { name: "tweendrop", version: "1.1.0" }
       }
     });
   if (method === "ping") return send({ id, result: {} });
@@ -653,6 +749,7 @@ var init_mcp = __esm({
   async "bin/mcp.js"() {
     init_clip();
     init_easing();
+    init_link();
     init_export();
     clip = {
       type: "object",
@@ -689,6 +786,12 @@ var init_mcp = __esm({
     };
     tools = [
       [
+        "read_motion_link",
+        "Decode a TweenDrop #m1. link into numeric keyframes locally. No URL is fetched.",
+        { link: { type: "string", maxLength: MAX_LINK } },
+        ["link"]
+      ],
+      [
         "inspect_motion",
         "Measure a clip's timing, ranges, path length and low confidence count.",
         { clip },
@@ -702,7 +805,7 @@ var init_mcp = __esm({
       ],
       [
         "export_motion",
-        "Retarget a numeric clip, simplify it and generate code. Use json with tolerance=0 to keep all samples.",
+        "Retarget a numeric clip and generate code or a local motion link. Set tolerance=0 to preserve all samples.",
         {
           clip,
           format: { type: "string", enum: FORMATS },
@@ -758,6 +861,7 @@ var init_mcp = __esm({
 init_clip();
 init_export();
 init_easing();
+init_link();
 import { readFile, stat as stat2 } from "node:fs/promises";
 import { parseArgs } from "node:util";
 
@@ -1035,11 +1139,20 @@ Edit flags for export or video:
   --anchor start|end|origin          --reverse       --flip-x --flip-y
   --smooth MS   --channels x,y,sx,sy,r,o   --tolerance 0.75   --lang en|zh
 
-Use "-" for JSON stdin. Output goes to stdout. Video needs local ffmpeg and ffprobe.
+Use a quoted TweenDrop link in place of a JSON file. Links are decoded locally.
+Use "-" for JSON or link stdin. Output goes to stdout. Video needs local ffmpeg and ffprobe.
 Times are milliseconds except --start and --seconds. Video box uses source pixels.
 Export defaults to CSS and 0.75 tolerance. Video defaults to unsimplified JSON.
 Comparison exits 2 if a specified maximum pose error or time difference is exceeded.`;
+function fromText(text) {
+  const value = text.trim();
+  if (value.startsWith(STUDIO) || value.startsWith(PREFIX)) return readMotionLink(value).clip;
+  return parseClip(value);
+}
 async function read2(file) {
+  if (file.startsWith(STUDIO) || file.startsWith(PREFIX)) return readMotionLink(file).clip;
+  if (/^[a-z]+:\/\//i.test(file))
+    throw new Error("Only local clips and TweenDrop links are supported.");
   if (file === "-") {
     const chunks = [];
     let size = 0;
@@ -1047,11 +1160,11 @@ async function read2(file) {
       if ((size += data.length) > LIMITS.bytes) throw new Error("Clip too large.");
       chunks.push(data);
     }
-    return parseClip(Buffer.concat(chunks).toString("utf8"));
+    return fromText(Buffer.concat(chunks).toString("utf8"));
   }
   const info = await stat2(file);
   if (!info.isFile() || info.size > LIMITS.bytes) throw new Error("Expected a JSON file up to 1 MB.");
-  return parseClip(await readFile(file, "utf8"));
+  return fromText(await readFile(file, "utf8"));
 }
 var json = (x) => console.log(JSON.stringify(x, null, 2));
 var numeric = (s, name) => {

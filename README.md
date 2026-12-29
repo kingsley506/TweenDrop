@@ -14,6 +14,8 @@
 
 TweenDrop tracks a target, turns its motion into editable keyframes and measures how closely the exported CSS plays back. The tracker runs locally. No account, API key, model download or backend.
 
+[Edit the Send button from the GIF ↗](https://kingsley506.github.io/TweenDrop/#m1.AYcoAOqIBNaRCMCaDNaRCOqIBOqIBNaRCOqIBOyIBOqIBOqIBOyIBOqIBMCaDOqIBOyIBOqIBOqIBOyIBOqIBOqIBOyIBKqjEOqIBOyIBNSRCNaRCNaRCOqIBNaRCOqIBNaRCNSRCMCaDNaRCOqIBNaRCNaRCOqIBADsBug5hLwB_rsB3nLedrqSAtSVAeCdAaKoAeCwAai0AYi-AcLWBOzRAdLXAYbaAfrcAZTeAczfAeLiAdjkAbCMB-jgAcTeAaq0A4ysA-qVA7DBAdbzAtquAarEAqyiApTvAoa7AcxKlHLaPJAFALUDnx2bYtVrm0bFU6neAaePAeuqAe_EAd3gAfX4Aa-RAtXhBoGIAp_wAb_EAbWYAe1gjyvABZ4otNMCoD66I4kF01bbW6sdwgS2K5CQAdTWAfzuAurZAdhdyosBgEnsBtIPXwI5FAkCAAEAIhUKBAsWEwgEEh0BAggEEAsFAwoRAgQLDA0ZFhAo) · Open the link and press **Space** to replay the 40 measured keyframes.
+
 ## Try it in 30 seconds
 
 1. [Open the studio](https://kingsley506.github.io/TweenDrop/?lang=en) or [download the offline app](https://kingsley506.github.io/TweenDrop/TweenDrop-Offline.zip). For the offline version, unzip and open **`TweenDrop.html`**.
@@ -39,13 +41,19 @@ TweenDrop tracks a target, turns its motion into editable keyframes and measures
 
 The extension requests `activeTab`, `scripting` and `storage`. It has no standing host permissions. It keeps the latest numeric take and preview in browser-session storage. Browser-internal pages and extension stores restrict injection.
 
+## Put an editable motion in an issue
+
+Click **Share → Copy link**. A teammate can open the motion, tweak it and export working code. With the offline file open, choose **Import → Open link**. The keyframes live after the `#` in the link. There is no upload step. Anyone with the link can read the motion, so keep private links out of public issues. Your recording, file paths and custom preview image stay out.
+
+[How sharing works](docs/motion.md#motion-links) · [Reproducible CLI handoff](docs/agents.md#receive-a-motion-link)
+
 ## Use it with an agent
 
 Click the arrow beside **Copy for AI** to inspect the brief. It contains timed numeric poses, transform order and replay checks. Paste it with a concrete target.
 
 > Apply this to the cart badge when a product is added. Keep its current colors and click handler. Verify the replay at the supplied timestamps.
 
-The [standalone skill](https://kingsley506.github.io/TweenDrop/TweenDrop-Skill.zip) lets an agent measure local recordings directly. The [stdio MCP server](docs/agents.md) offers `inspect_motion`, `fit_easing`, `export_motion` and `compare_motion`. Both share the editor's motion format.
+The [standalone skill](https://kingsley506.github.io/TweenDrop/TweenDrop-Skill.zip) lets an agent measure local recordings directly. The [stdio MCP server](docs/agents.md) offers `read_motion_link`, `inspect_motion`, `fit_easing`, `export_motion` and `compare_motion`. Both share the editor's motion format.
 
 [Skill instructions](skills/tweendrop/SKILL.md) · [Download source](https://github.com/kingsley506/TweenDrop/archive/refs/heads/main.zip) · [ZIP checksums](https://kingsley506.github.io/TweenDrop/SHA256SUMS)
 
@@ -77,6 +85,7 @@ No FFmpeg handy? Substitute [`examples/reference.motion.json`](examples/referenc
 | `css` · `waapi` | CSS keyframes on a fresh `.tweendrop` wrapper, or a cancellable Web Animations function. |
 | `ease` | Reuse the feel on a different property. Get CSS `linear()`, an approximate cubic Bézier with its error, and a spring estimate when the samples support one. |
 | `react` · `gsap` | A Motion for React component or a GSAP timeline with cleanup. Install `motion` or `gsap` in the consuming app. |
+| `link` | Share the exported keyframes in a link anyone can edit. |
 | `json` · `html` · `prompt` | Portable numeric clip, standalone runnable preview, or compact coding brief in English or Chinese. |
 
 Run `node bin/tweendrop.js --help` for trim, channel selection, anchor, direction, smoothing and export options.

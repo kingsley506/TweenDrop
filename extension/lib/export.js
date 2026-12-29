@@ -1,7 +1,8 @@
 import { analyze, duration, parseClip, round } from "./clip.js";
 
+import { motionLink } from "./link.js";
 import { easingCSS } from "./easing.js";
-export const FORMATS = ["css", "ease", "waapi", "react", "gsap", "json", "prompt", "html"];
+export const FORMATS = ["css", "ease", "waapi", "react", "gsap", "json", "prompt", "html", "link"];
 export const transform = (f) =>
   `translate(${f.x}px, ${f.y}px) rotate(${f.r}deg) scale(${f.sx}, ${f.sy})`;
 const offset = (c, f) => round(f.t / duration(c), 9);
@@ -173,6 +174,8 @@ export function render(input, format = "css", lang = "en") {
       return prompt(c, lang);
     case "json":
       return JSON.stringify(c, null, 2);
+    case "link":
+      return motionLink(c);
     case "html":
       return html(c);
     default:

@@ -38,6 +38,16 @@ Each clip contains 2–2,000 frames and lasts 1–30,000 ms. The CLI file limit 
 
 Tolerance is a weighted pose metric. Its translation component is in pixels. A value of 0 retains all frames. Interpolation always uses a linear time function between neighboring keys.
 
+## Motion links
+
+A motion link opens the studio with a snapshot of the exported keys. The first load sets tolerance to zero and keeps the original coordinate origin, so the receiver can copy the same CSS without a second simplification pass. A custom image falls back to a built-in tile. The recording, page, filename, source type, undo history and image data are omitted.
+
+The link is generated locally. The browser excludes the fragment from the HTTP request to the static site. Anyone with the complete URL can decode it, including applications that handle your clipboard, messages or browser history. Use **Import → Open link** in the offline app when offline. To preserve every raw sample, set the sender's tolerance to zero before generating the link or saving JSON.
+
+The [codec](../extension/lib/link.js) uses `#m1.` followed by unpadded base64url. The first two bytes identify the built-in shape and the present numeric channels. A variable length integer gives the frame count. Each active column stores signed integer deltas in chronological order, with the same precision as the JSON format. Optional quality uses a separate sentinel for omitted samples. The decoder validates clip bounds and requires a canonical round trip. Unknown links are never fetched.
+
+The complete link is limited to 8,000 characters. Some chat clients truncate long messages. For more than 2,048 characters, the studio suggests keeping a JSON file as a fallback. The exporter never discards extra keys just to fit a link.
+
 ## Tracking video
 
 A crop around the target becomes an RGB template. Each sample is decoded at up to 900 pixels on the longest side. A sparse local search around predicted motion selects candidates. Bilinear sampling on a denser grid refines the best positions, including fractional pixel offsets. A weak local match triggers a wider search. Optional scale estimation considers a sequence of uniform multipliers. Results are converted back to source pixels.

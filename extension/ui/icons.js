@@ -1,5 +1,6 @@
 // Original, stroke-based 24px symbols. SVG markup only comes from this table.
 const paths = {
+  link: "M10 13a5 5 0 0 0 7 .3l3.4-3.4a4.8 4.8 0 0 0-6.8-6.8L11.7 5M14 11a5 5 0 0 0-7-.3l-3.4 3.4a4.8 4.8 0 0 0 6.8 6.8l1.9-1.9",
   lock: "M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M7 10V7a5 5 0 0 1 10 0v3m-5 4v3",
   help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3.1 3.1 0 1 1 5 2.4c-1.5 1-2 1.2-2 2.6m0 3v.25",
   github:
